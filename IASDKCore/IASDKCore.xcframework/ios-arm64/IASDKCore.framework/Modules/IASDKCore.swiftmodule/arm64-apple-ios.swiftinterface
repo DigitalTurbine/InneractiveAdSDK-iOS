@@ -18,6 +18,19 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 import os
+@objc public enum IANativeAdPrivacyIconPosition : Swift.Int {
+  case bottomLeft = 0
+  case bottomRight
+  case topLeft
+  case topRight
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.Int)
+  #endif
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
 @objc public protocol IANativeAdSpotBuilder {
   #if compiler(>=5.3) && $NonescapableTypes
   @objc var adRequest: IAAdRequest? { get set }
@@ -28,10 +41,12 @@ import os
   #if compiler(>=5.3) && $NonescapableTypes
   @objc var delegate: (any IANativeAdDelegate)? { get set }
   #endif
+  @objc var privacyIconPosition: IANativeAdPrivacyIconPosition { get set }
 }
 @objc @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers @objcMembers final public class IANativeAdSpot : ObjectiveC.NSObject {
   @objc final public let adRequest: IAAdRequest?
   @objc final public let userInfo: [Swift.String : Any]?
+  @objc final public let privacyIconPosition: IANativeAdPrivacyIconPosition
   @objc weak final public var delegate: (any IANativeAdDelegate)?
   #if compiler(>=5.3) && $NonescapableTypes
   @objc final public var spotId: Swift.String? {
@@ -178,6 +193,7 @@ extension IANativeAdSpot : DTXNativeImageContentDelegate {
   #if compiler(>=5.3) && $NonescapableTypes
   @objc(registerViewForInteraction:mediaView:iconView:clickableViews:) final public func registerViewForInteraction(rootView: UIKit.UIView?, mediaView: UIKit.UIView?, iconView: UIKit.UIView?, clickableViews: [UIKit.UIView]?)
   #endif
+  @objc(unregisterViews) final public func unregisterViews()
   @objc deinit
 }
 @objc public enum DTXLogLevel : Swift.Int, Swift.Codable {
@@ -198,6 +214,9 @@ extension IANativeAdSpot : DTXNativeImageContentDelegate {
   @objc public static func setLogLevel(_ logLevel: DTXLogLevel)
   @objc deinit
 }
+extension IANativeAdPrivacyIconPosition : Swift.Equatable {}
+extension IANativeAdPrivacyIconPosition : Swift.Hashable {}
+extension IANativeAdPrivacyIconPosition : Swift.RawRepresentable {}
 extension ViewTag : Swift.Equatable {}
 extension ViewTag : Swift.Hashable {}
 extension ViewTag : Swift.RawRepresentable {}
